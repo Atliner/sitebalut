@@ -186,7 +186,7 @@ export async function ensureDatabase(): Promise<void> {
   if (countRow.c === 0) {
     for (const p of SEED_PRODUCTS) {
       await DB.prepare(
-        `INSERT INTO products (slug, title, subtitle, description, category, price, installment, image, gallery, features, sort_order, is_published)
+        `INSERT OR IGNORE INTO products (slug, title, subtitle, description, category, price, installment, image, gallery, features, sort_order, is_published)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         p.slug, p.title, p.subtitle, p.description, p.category,
@@ -292,7 +292,7 @@ export async function getStats(): Promise<{
 export async function insertProduct(p: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<number> {
   const { DB } = env;
   const result = await DB.prepare(
-    `INSERT INTO products (slug, title, subtitle, description, category, price, installment, image, gallery, features, sort_order, is_published)
+    `INSERT OR IGNORE INTO products (slug, title, subtitle, description, category, price, installment, image, gallery, features, sort_order, is_published)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     String(p.slug) || '',
