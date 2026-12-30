@@ -1,5 +1,5 @@
 -- =====================================================================
--- داده‌های اولیه — نمونه محصولات حسن چاپ
+-- داده‌های اولیه — نمونه محصولات مرکز طراحی و چاپ بلوط
 -- =====================================================================
 
 INSERT OR IGNORE INTO products (slug, title, subtitle, description, category, price, installment, image, gallery, features, sort_order, is_published) VALUES
