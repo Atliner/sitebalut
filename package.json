@@ -8,10 +8,10 @@
     "build": "astro build",
     "preview": "wrangler dev --port 4321",
     "deploy": "astro build && wrangler deploy",
-    "db:init": "wrangler d1 execute sitebalut-db --local --file src/db/schema.sql",
-    "db:seed": "wrangler d1 execute sitebalut-db --local --file src/db/seed.sql",
-    "db:init:remote": "wrangler d1 execute sitebalut-db --file src/db/schema.sql",
-    "db:seed:remote": "wrangler d1 execute sitebalut-db --file src/db/seed.sql"
+    "db:init": "wrangler d1 execute sitebalut --local --file src/db/schema.sql",
+    "db:seed": "wrangler d1 execute sitebalut --local --file src/db/seed.sql",
+    "db:init:remote": "wrangler d1 execute sitebalut --file src/db/schema.sql",
+    "db:seed:remote": "wrangler d1 execute sitebalut --file src/db/seed.sql"
   },
   "dependencies": {
     "astro": "^6.4.8",

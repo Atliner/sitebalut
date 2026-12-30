@@ -5,8 +5,8 @@ compatibility_date = "2026-12-30"
 # Remote D1 database — ID provided by user
 [[d1_databases]]
 binding = "DB"
-database_name = "sitebalut-db"
-database_id = "aa013dc4-ff80-4cfc-96ce-25f9e0e6b792"
+database_name = "sitebalut"
+database_id = "0a024e77-37b8-4007-9654-823aa179709b"
 
 # ---------- Admin secrets (change before deploying) ----------
 [vars]
