@@ -1,0 +1,119 @@
+---
+import AdminLayout from '../../components/AdminLayout.astro';
+import { listOrders, listProducts } from '../../lib/db';
+import type { Order, Product } from '../../lib/db';
+
+const orders: Order[] = await listOrders();
+const products: Product[] = await listProducts(false);
+
+const productTitle = (id: number) => products.find((p) => p.id === id)?.title || `محصول #${id}`;
+
+const statusLabel: Record<string, string> = {
+  pending: 'در انتظار',
+  approved: 'تأییدشده',
+  cancelled: 'لغوشده',
+};
+const statusClass: Record<string, string> = {
+  pending: 'bg-amber-50 text-amber-700',
+  approved: 'bg-green-50 text-green-700',
+  cancelled: 'bg-red-50 text-red-700',
+};
+
+const formatDate = (s: string) => {
+  const d = new Date(s.replace(' ', 'T') + 'Z');
+  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(d);
+};
+---
+
+<AdminLayout active="orders" title="سفارشات">
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-8">
+      <h1 class="text-2xl font-extrabold text-slate-900">سفارشات</h1>
+      <p class="mt-1 text-sm text-slate-500">مدیریت درخواست‌ها و تغییر وضعیت سفارشات</p>
+    </div>
+
+    <div class="card overflow-hidden">
+      {orders.length === 0 ? (
+        <div class="px-6 py-16 text-center text-sm text-slate-400">هنوز سفارشی ثبت نشده است.</div>
+      ) : (
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-right text-sm">
+            <thead class="border-b border-slate-100 bg-slate-50/60 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-6 py-3 font-semibold">مشتری</th>
+                <th class="px-6 py-3 font-semibold">محصول</th>
+                <th class="px-6 py-3 font-semibold">مبلغ</th>
+                <th class="px-6 py-3 font-semibold">وضعیت</th>
+                <th class="px-6 py-3 font-semibold">تاریخ</th>
+                <th class="px-6 py-3 font-semibold">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr class="border-b border-slate-50">
+                  <td class="px-6 py-4">
+                    <p class="font-semibold text-slate-800">{o.customer_name}</p>
+                    <p class="text-xs text-slate-400">{o.customer_phone}</p>
+                    {o.customer_email && <p class="text-xs text-slate-400">{o.customer_email}</p>}
+                    {o.address && <p class="text-xs text-slate-400">📍 {o.address}</p>}
+                    {o.note && <p class="text-xs text-slate-400">📝 {o.note}</p>}
+                  </td>
+                  <td class="px-6 py-4 font-medium text-slate-700">{productTitle(o.product_id)}</td>
+                  <td class="px-6 py-4 font-semibold text-slate-700">{o.amount.toLocaleString('fa-IR')} تومان</td>
+                  <td class="px-6 py-4">
+                    <span class:list={['rounded-full px-3 py-1 text-xs font-bold', statusClass[o.status]]}>
+                      {statusLabel[o.status]}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-slate-500">{formatDate(o.created_at)}</td>
+                  <td class="px-6 py-4">
+                    {o.status !== 'approved' && (
+                      <button class="rounded-lg bg-green-50 px-3 py-1 text-xs font-bold text-green-700 hover:bg-green-100" data-action="approve" data-id={o.id}>
+                        تأیید
+                      </button>
+                    )}
+                    {o.status !== 'cancelled' && (
+                      <button class="mr-2 rounded-lg bg-red-50 px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-100" data-action="cancel" data-id={o.id}>
+                        لغو
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-action="approve"]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number((btn as HTMLElement).dataset.id);
+        try {
+          const res = await fetch(`/api/admin/orders/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'approved' }),
+          });
+          if (res.ok) location.reload();
+        } catch {}
+      });
+    });
+
+    document.querySelectorAll('[data-action="cancel"]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number((btn as HTMLElement).dataset.id);
+        try {
+          const res = await fetch(`/api/admin/orders/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'cancelled' }),
+          });
+          if (res.ok) location.reload();
+        } catch {}
+      });
+    });
+  </script>
+</AdminLayout>

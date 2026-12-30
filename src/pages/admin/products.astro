@@ -1,0 +1,239 @@
+---
+import AdminLayout from '../../components/AdminLayout.astro';
+import { listProducts } from '../../lib/db';
+import type { Product } from '../../lib/db';
+
+const products: Product[] = await listProducts(false);
+
+const featuresOf = (p: Product) => {
+  try {
+    return JSON.parse(p.features) as string[];
+  } catch {
+    return [];
+  }
+};
+---
+
+<AdminLayout active="products" title="محصولات">
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">محصولات</h1>
+        <p class="mt-1 text-sm text-slate-500">افزودن، ویرایش و مدیریت محصولات و صفحه‌های لندینگ آن‌ها</p>
+      </div>
+    </div>
+
+    <!-- فرم افزودن محصول -->
+    <section class="card mb-8 p-6">
+      <h2 class="mb-5 text-lg font-bold text-slate-900">➕ افزودن محصول جدید</h2>
+      <form id="productForm" class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label for="p-slug" class="mb-1.5 block text-sm font-semibold text-slate-700">Slug (آدرس صفحه) *</label>
+          <input id="p-slug" name="slug" required placeholder="مثل: چاپ-روی-لیوان"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-title" class="mb-1.5 block text-sm font-semibold text-slate-700">عنوان *</label>
+          <input id="p-title" name="title" required placeholder="مثل: چاپ روی لیوان"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-category" class="mb-1.5 block text-sm font-semibold text-slate-700">دسته‌بندی</label>
+          <input id="p-category" name="category" placeholder="لیوان / لباس / بنر / طراحی"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-subtitle" class="mb-1.5 block text-sm font-semibold text-slate-700">توضیح کوتاه</label>
+          <input id="p-subtitle" name="subtitle" placeholder="توضیح کوتاه زیر عنوان"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-image" class="mb-1.5 block text-sm font-semibold text-slate-700">آدرس تصویر</label>
+          <input id="p-image" name="image" placeholder="URL تصویر هدر"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-price" class="mb-1.5 block text-sm font-semibold text-slate-700">قیمت نقد (تومان)</label>
+          <input id="p-price" name="price" type="number" min="0" placeholder="4500"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-installment" class="mb-1.5 block text-sm font-semibold text-slate-700">قیمت اقساطی (تومان)</label>
+          <input id="p-installment" name="installment" type="number" min="0" placeholder="1500"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="p-description" class="mb-1.5 block text-sm font-semibold text-slate-700">محتوای صفحه لندینگ</label>
+          <textarea id="p-description" name="description" rows="4" placeholder="محتوای کامل صفحه لندینگ محصول"
+            class="w-full resize-none rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="p-features" class="mb-1.5 block text-sm font-semibold text-slate-700">مزایا (جداگانه با کاما)</label>
+          <input id="p-features" name="features" placeholder="چاپ باکیفیت, تحویل سر وقت, ..."
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div>
+          <label for="p-sort" class="mb-1.5 block text-sm font-semibold text-slate-700">ترتیب نمایش</label>
+          <input id="p-sort" name="sort_order" type="number" value="0"
+            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
+        </div>
+        <div class="flex items-end gap-4">
+          <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <input id="p-published" name="is_published" type="checkbox" value="1" class="h-4 w-4" />
+            انتشار در سایت
+          </label>
+          <button type="submit" class="btn-primary !py-2.5 text-sm">افزودن محصول</button>
+        </div>
+      </form>
+
+      <p id="formMessage" class="mt-4 hidden rounded-lg px-4 py-3 text-sm font-semibold"></p>
+    </section>
+
+    <!-- لیست محصولات -->
+    <section class="card overflow-hidden">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="font-bold text-slate-900">فهرست محصولات ({products.length})</h2>
+      </div>
+
+      {products.length === 0 ? (
+        <div class="px-6 py-16 text-center text-sm text-slate-400">هنوز محصولی افزوده نشده است.</div>
+      ) : (
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-right text-sm">
+            <thead class="border-b border-slate-100 bg-slate-50/60 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-6 py-3 font-semibold">تصویر</th>
+                <th class="px-6 py-3 font-semibold">عنوان</th>
+                <th class="px-6 py-3 font-semibold">قیمت</th>
+                <th class="px-6 py-3 font-semibold">وضعیت</th>
+                <th class="px-6 py-3 font-semibold">لینک</th>
+                <th class="px-6 py-3 font-semibold">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr class="border-b border-slate-50">
+                  <td class="px-6 py-3">
+                    {p.image ? (
+                      <img src={p.image} alt={p.title} class="h-12 w-12 rounded-lg object-cover" loading="lazy" />
+                    ) : (
+                      <span class="grid h-12 w-12 place-items-center rounded-lg bg-slate-100 text-slate-300">🖼️</span>
+                    )}
+                  </td>
+                  <td class="px-6 py-3">
+                    <p class="font-semibold text-slate-800">{p.title}</p>
+                    <p class="text-xs text-slate-400">{p.category}</p>
+                  </td>
+                  <td class="px-6 py-3">
+                    <p class="font-semibold text-slate-700">{p.price.toLocaleString('fa-IR')}</p>
+                    <p class="text-xs text-brand-600">{p.installment.toLocaleString('fa-IR')} اقساطی</p>
+                  </td>
+                  <td class="px-6 py-3">
+                    {p.is_published ? (
+                      <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">منتشرشده</span>
+                    ) : (
+                      <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">مخفی</span>
+                    )}
+                  </td>
+                  <td class="px-6 py-3">
+                    <a href={`/product/${p.slug}`} target="_blank" class="text-brand-600 hover:underline">مشاهده</a>
+                  </td>
+                  <td class="px-6 py-3">
+                    <button class="text-xs font-bold text-brand-600 hover:underline" data-action="toggle" data-id={p.id} data-published={p.is_published}>
+                      {p.is_published ? 'مخفی کردن' : 'انتشار'}
+                    </button>
+                    <button class="mr-3 text-xs font-bold text-red-600 hover:underline" data-action="delete" data-id={p.id} data-title={p.title}>
+                      حذف
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('productForm') as HTMLFormElement | null;
+    const message = document.getElementById('formMessage') as HTMLElement | null;
+
+    const showMessage = (text: string, ok: boolean) => {
+      if (!message) return;
+      message.textContent = text;
+      message.className = 'mt-4 rounded-lg px-4 py-3 text-sm font-semibold ' + (ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700');
+    };
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const features = String(data.get('features') || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+      const body = {
+        slug: String(data.get('slug') || ''),
+        title: String(data.get('title') || ''),
+        subtitle: String(data.get('subtitle') || ''),
+        description: String(data.get('description') || ''),
+        category: String(data.get('category') || 'عمده'),
+        price: Number(data.get('price') || 0),
+        installment: Number(data.get('installment') || 0),
+        image: String(data.get('image') || ''),
+        features,
+        sort_order: Number(data.get('sort_order') || 0),
+        is_published: data.get('is_published') ? 1 : 0,
+      };
+
+      try {
+        const res = await fetch('/api/admin/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const result = await res.json();
+        if (res.ok && result.ok) {
+          showMessage('✅ محصول با موفقیت افزوده شد و صفحه لندینگ آن ساخته شد.', true);
+          form.reset();
+          setTimeout(() => location.reload(), 1200);
+        } else {
+          showMessage('⚠️ ' + (result.error || 'خطا در افزودن محصول.'), false);
+        }
+      } catch {
+        showMessage('⚠️ خطای شبکه. دوباره تلاش کنید.', false);
+      }
+    });
+
+    document.querySelectorAll('[data-action="toggle"]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number((btn as HTMLElement).dataset.id);
+        const published = Number((btn as HTMLElement).dataset.published);
+        try {
+          const res = await fetch(`/api/admin/products/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_published: published ? 0 : 1 }),
+          });
+          if (res.ok) location.reload();
+          else showMessage('⚠️ خطای تغییر وضعیت.', false);
+        } catch {
+          showMessage('⚠️ خطای شبکه.', false);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number((btn as HTMLElement).dataset.id);
+        const title = (btn as HTMLElement).dataset.title || '';
+        if (!confirm(`از حذف "${title}" مطمئن هستید؟`)) return;
+        try {
+          const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+          if (res.ok) location.reload();
+          else showMessage('⚠️ خطای حذف.', false);
+        } catch {
+          showMessage('⚠️ خطای شبکه.', false);
+        }
+      });
+    });
+  </script>
+</AdminLayout>

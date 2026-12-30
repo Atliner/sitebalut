@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="ورود به پنل — حسن چاپ">
+  <div class="mx-auto grid min-h-screen max-w-md items-center gap-8 px-4 py-16">
+    <div class="text-center">
+      <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-3xl shadow-xl shadow-brand-500/30">
+        🖨️
+      </span>
+      <h1 class="mt-5 text-2xl font-extrabold text-slate-900">ورود به پنل ادمین</h1>
+      <p class="mt-2 text-sm text-slate-500">حسن چاپ — پنل مدیریت فروشگاه</p>
+    </div>
+
+    <form id="loginForm" class="card p-7">
+      <div class="mb-5">
+        <label for="password" class="mb-1.5 block text-sm font-semibold text-slate-700">رمز عبور</label>
+        <input
+          id="password"
+          name="password"
+          required
+          type="password"
+          placeholder="رمز عبور خود را وارد کنید"
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary w-full !py-3"
+      >
+        ورود
+      </button>
+
+      <p id="loginMessage" class="mt-3 hidden rounded-lg px-4 py-3 text-sm font-semibold"></p>
+
+      <p class="mt-4 text-center text-xs text-slate-400">
+        رمز عبور در فایل wrangler.toml در متغیر ADMIN_PASSWORD تنظیم شده است.
+      </p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm') as HTMLFormElement | null;
+    const message = document.getElementById('loginMessage') as HTMLElement | null;
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (message) {
+        message.className = 'mt-3 hidden rounded-lg px-4 py-3 text-sm font-semibold';
+      }
+
+      const data = new FormData(form);
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: String(data.get('password') || '') }),
+        });
+        const result = await res.json();
+        if (res.ok && result.ok) {
+          window.location.href = '/admin';
+        } else {
+          if (message) {
+            message.textContent = '⚠️ ' + (result.error || 'خطا در ورود.');
+            message.className = 'mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700';
+          }
+        }
+      } catch {
+        if (message) {
+          message.textContent = '⚠️ خطای شبکه. دوباره تلاش کنید.';
+          message.className = 'mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

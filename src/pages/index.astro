@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { listProducts } from '../lib/db';
+import type { Product } from '../lib/db';
+
+const products: Product[] = await listProducts(true);
+
+const categories = [
+  { icon: '☕', name: 'چاپ روی لیوان', desc: 'لیوان‌های تبلیغاتی و هدیه با چاپ باکیفیت' },
+  { icon: '👕', name: 'چاپ روی لباس', desc: 'تیشرت، هودی و بلوز با چاپ دائمی' },
+  { icon: '🖼️', name: 'چاپ بنر و تابلو', desc: 'بنرهای تبلیغاتی و تابلوهای عرشه‌ای' },
+  { icon: '🎨', name: 'طراحی لوگو', desc: 'لوگوی حرفه‌ای و مینیمال برای برند شما' },
+  { icon: '📣', name: 'طراحی بنر', desc: 'بنرهای تبلیغاتی برای کمپین‌های شما' },
+  { icon: '📦', name: 'لوازم تبلیغاتی', desc: 'چاپ روی لوازم تبلیغاتی متنوع' },
+];
+
+const steps = [
+  { icon: '💬', title: 'ثبت درخواست', desc: 'از صفحه محصول، اطلاعات خود را وارد کرده و درخواست خود را ثبت کنید.' },
+  { icon: '🎨', title: 'طراحی و proof', desc: 'طرح مورد نظر شما prepared و پیش‌نمونه برای تایید در اختیار شما گذاشته می‌شود.' },
+  { icon: '🖨️', title: 'چاپ و تولید', desc: 'پس از تایید، طرح با بالاترین کیفیت چاپ و تولید می‌شود.' },
+  { icon: '🚚', title: 'تحویل درب منزل', desc: 'محصول نهایی در ضربوی معین به درب منزل یا دفتر شما تحویل داده می‌شود.' },
+];
+---
+
+<BaseLayout>
+  <Header />
+
+  <!-- ===================== HERO ===================== -->
+  <section class="gradient-hero">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-700">
+          ✨ چاپ و طراحی حرفه‌ای با قیمت اقساطی
+        </span>
+        <h1 class="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+          تمام نیازهای <span class="gradient-text">چاپ و طراحی</span> شما،
+          <br />
+          در یک پلتفرم حرفه‌ای
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+          از چاپ روی لیوان و لباس تا چاپ بنر و تابلو، طراحی لوگو و بنر تبلیغاتی.
+          منتجات با صفحه‌های لندینگ حرفه‌ای و امکان خرید اقساطی — هم‌tingی شيء‌را بهراحتی سفارش دهید.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#produkter" class="btn-primary">
+            مشاهده محصولات
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="#prosess" class="btn-ghost">روند کار</a>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-500">
+          <span class="flex items-center gap-2">✅ کیفیت تضمینی</span>
+          <span class="flex items-center gap-2">✅ تحویل سر وقت</span>
+          <span class="flex items-center gap-2">✅ قیمت اقساطی</span>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="overflow-hidden rounded-3xl border border-slate-100 shadow-2xl shadow-slate-300/50">
+          <img
+            src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=1000&q=80"
+            alt="چاپ حرفه‌ای روی لیوان و لباس"
+            class="aspect-[4/3] w-full object-cover"
+            loading="eager"
+          />
+        </div>
+        <div class="absolute -bottom-5 -start-5 hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:block">
+          <div class="flex items-center gap-3">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-2xl">✅</span>
+            <div>
+              <p class="text-sm font-bold text-slate-900">برای سفارش، فقط یک کلیک</p>
+              <p class="text-xs text-slate-500">با صفحه‌های لندینگ حرفه‌ای</p>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -end-5 -top-5 hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:block">
+          <div class="flex items-center gap-3">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-2xl">💳</span>
+            <div>
+              <p class="text-sm font-bold text-slate-900">خرید اقساطی</p>
+              <p class="text-xs text-slate-500">بسته به محصول</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="border-y border-slate-100 bg-slate-50/60">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4">
+      <div class="text-center">
+        <p class="text-3xl font-extrabold text-brand-700">500+</p>
+        <p class="mt-1 text-sm text-slate-500">سفارش انجام‌شده</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl font-extrabold text-brand-700">۱۰+</p>
+        <p class="mt-1 text-sm text-slate-500">سال سابقه کار</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl font-extrabold text-brand-700">۱۰۰%</p>
+        <p class="mt-1 text-sm text-slate-500">تضمین کیفیت</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl font-extrabold text-brand-700">۲۴/۷</p>
+        <p class="mt-1 text-sm text-slate-500">تماس و پشتیبانی</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CATEGORIES ===================== -->
+  <section id="tjenester" class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="text-sm font-bold uppercase tracking-wider text-brand-600">خدمات</span>
+      <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        چه چیزهایی را برای شما چاپ می‌کنیم؟
+      </h2>
+      <p class="mt-4 text-lg text-slate-600">
+        تمام خدمات چاپ و طراحی در یک مکان، با کیفیتی حرفه‌ای و قیمتی منصفانه.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((c) => (
+        <a href="#produkter" class="card group flex flex-col gap-3 p-6">
+          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl transition group-hover:scale-110">
+            {c.icon}
+          </span>
+          <h3 class="text-lg font-bold text-slate-900">{c.name}</h3>
+          <p class="text-sm leading-relaxed text-slate-600">{c.desc}</p>
+          <span class="mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand-600">
+            مشاهده محصول
+            <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===================== PRODUCTS ===================== -->
+  <section id="produkter" class="bg-slate-50/60 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-sm font-bold uppercase tracking-wider text-brand-600">محصولات</span>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            محصولات با صفحه لندینگ حرفه‌ای
+          </h2>
+          <p class="mt-4 max-w-xl text-lg text-slate-600">
+            هر محصول یک صفحه لندینگ کامل با اطلاعات، گالری و امکان ثبت سفارش دارد.
+          </p>
+        </div>
+        <p class="text-sm text-slate-500">بروزرسانی: مداوم</p>
+      </div>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p) => {
+          const features = JSON.parse(p.features) as string[];
+          return (
+            <a href={`/product/${p.slug}`} class="card group flex flex-col overflow-hidden">
+              <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                <img
+                  src={p.image}
+                  alt={p.title}
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <span class="absolute start-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-700 shadow">
+                  {p.category}
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-5">
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-700">{p.title}</h3>
+                <p class="mt-2 line-clamp-2 flex-1 text-sm text-slate-600">{p.subtitle}</p>
+
+                <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4">
+                  <div class="text-sm">
+                    <span class="text-slate-400">قیمت: </span>
+                    <span class="font-extrabold text-slate-900">{p.price.toLocaleString('fa-IR')} تومان</span>
+                    <span class="divider-dot" />
+                    <span class="font-bold text-brand-600">{p.installment.toLocaleString('fa-IR')} تومان اقساطی</span>
+                  </div>
+                  <span class="text-sm font-bold text-brand-700 group-hover:underline">مشاهده →</span>
+                </div>
+                {features.length > 0 && (
+                  <div class="mt-3 flex flex-wrap gap-1.5">
+                    {features.slice(0, 2).map((f) => (
+                      <span class="rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{f}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCESS ===================== -->
+  <section id="prosess" class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="text-sm font-bold uppercase tracking-wider text-brand-600">روند کار</span>
+      <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        چگونه سفارش خود را انجام دهیم؟
+      </h2>
+      <p class="mt-4 text-lg text-slate-600">فرایند ساده و سریع، از ثبت درخواست تا تحویل درب منزل.</p>
+    </div>
+
+    <div class="mt-12 grid gap-5 md:grid-cols-4">
+      {steps.map((s, i) => (
+        <div class="card relative p-6 text-center">
+          <span class="absolute start-5 top-5 text-3xl font-extrabold text-slate-200">{i + 1}</span>
+          <span class="relative grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl mx-auto">{s.icon}</span>
+          <h3 class="mt-4 text-base font-bold text-slate-900">{s.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">{s.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===================== CTA / CONTACT ===================== -->
+  <section id="تماس" class="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+    <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 px-6 py-14 text-center shadow-2xl shadow-brand-500/30 sm:px-12">
+      <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        آماده‌اید؟ سفارش خود را همین الان ثبت کنید.
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-brand-100">
+        با ما تماس بگیرید یا از بین محصولات، همین الان درخواست خود را ثبت کنید.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a href="#produkter" class="rounded-xl bg-white px-7 py-3.5 font-bold text-brand-700 shadow-lg transition hover:-translate-y-0.5">
+          مشاهده محصولات
+        </a>
+        <a href="tel:02112345678" class="rounded-xl border border-white/40 px-7 py-3.5 font-bold text-white transition hover:bg-white/10">
+          📞 تماس با ما
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</BaseLayout>
