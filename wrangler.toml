@@ -2,13 +2,11 @@ name = "sitebalut"
 compatibility_date = "2026-12-30"
 
 # ---------- D1 (SQLite) database ----------
-# For local dev this works out of the box with `wrangler dev` (local storage).
-# For production, create the remote database and paste the id below:
-#   npx wrangler d1 create sitebalut-db
+# Remote D1 database — ID provided by user
 [[d1_databases]]
 binding = "DB"
 database_name = "sitebalut-db"
-database_id = ""
+database_id = "aa013dc4-ff80-4cfc-96ce-25f9e0e6b792"
 
 # ---------- Admin secrets (change before deploying) ----------
 [vars]
