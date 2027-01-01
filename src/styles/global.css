@@ -1,119 +1,70 @@
 @import "tailwindcss";
 
-/* =====================================================================
-   تنظیمات عمومی — فارسی RTL و فونت Vazirmatn
-   ===================================================================== */
-
 @theme {
-  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-200: #bcd9ff;
-  --color-brand-300: #8ec1ff;
-  --color-brand-400: #599dff;
-  --color-brand-500: #3478f6;
-  --color-brand-600: #1f5ce0;
-  --color-brand-700: #1a49b5;
-  --color-brand-800: #1b418f;
-  --color-brand-900: #1c3d76;
-
-  --color-ink-900: #0b1220;
-  --color-ink-800: #111a2e;
-  --color-ink-700: #1b2740;
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #fff5f0;
+  --color-brand-100: #ffe6d8;
+  --color-brand-200: #ffc8ad;
+  --color-brand-500: #d45526;
+  --color-brand-600: #c84b1e;
+  --color-brand-700: #a83c15;
+  --color-brand-900: #5c1f0a;
+  --color-dark-900: #17110e;
+  --color-dark-800: #211915;
+  --color-dark-700: #2e241f;
+  --color-cream-50: #faf8f5;
+  --color-cream-100: #f7f4ef;
+  --color-cream-200: #ebe5dc;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #17110e;
+    color: #f7f4ef;
+  }
+  body {
+    @apply bg-[#17110e] text-[#f7f4ef] antialiased selection:bg-[#c84b1e] selection:text-white;
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: #ffffff;
-  color: #111827;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+.fluted-glass-overlay {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    rgba(23, 17, 14, 0.35) 1px,
+    rgba(23, 17, 14, 0.35) 14px
+  );
 }
 
-/* اسکرول‌بار نازک */
-.scrollbar-thin::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* دکمه‌های نرم و جذاب */
+.parallax-layer {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-layer {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.8rem;
-  border-radius: 0.9rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700));
-  box-shadow: 0 10px 30px -8px rgba(31, 92, 224, 0.55);
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 38px -10px rgba(31, 92, 224, 0.65);
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#c84b1e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#c84b1e]/25 transition-all hover:bg-[#d45526] active:scale-[0.98];
 }
 
 .btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.8rem;
-  border-radius: 0.9rem;
-  font-weight: 700;
-  color: var(--color-brand-700);
-  background: #fff;
-  border: 1.5px solid var(--color-brand-200);
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.btn-ghost:hover {
-  background: var(--color-brand-50);
-  border-color: var(--color-brand-400);
-}
-
-.card {
-  border-radius: 1.25rem;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.25);
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-brand-500), #7c5cff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.gradient-hero {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(52, 120, 246, 0.15), transparent 55%),
-    linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
-}
-
-.divider-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: currentColor;
-  opacity: 0.4;
-  display: inline-block;
-  vertical-align: middle;
-  margin: 0 0.5rem;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/10;
 }

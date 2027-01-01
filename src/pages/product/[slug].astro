@@ -2,280 +2,316 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { getProductBySlug, listProducts } from '../../lib/db';
-import type { Product } from '../../lib/db';
+import { getProductBySlug } from '../../lib/db';
 
-const { slug } = Astro.params;
-const product = await getProductBySlug(slug);
+const slug = Astro.params.slug || '';
+const product = await getProductBySlug(decodeURIComponent(slug));
 
 if (!product) {
-  return Astro.redirect('/');
+  return Astro.redirect('/products');
 }
 
-const gallery: string[] = JSON.parse(product.gallery);
-const features: string[] = JSON.parse(product.features);
+const gallery: string[] = (() => {
+  try {
+    const arr = JSON.parse(product.gallery);
+    return Array.isArray(arr) && arr.length > 0 ? arr : [product.image];
+  } catch {
+    return [product.image];
+  }
+})();
 
-const related = (await listProducts(true))
-  .filter((p) => p.id !== product.id && p.category === product.category)
-  .slice(0, 3);
-
-const priceFormatted = product.price.toLocaleString('fa-IR');
-const installmentFormatted = product.installment.toLocaleString('fa-IR');
-const installmentMonths = Math.max(3, Math.round(product.price / (product.installment * 4)));
+const features: string[] = (() => {
+  try {
+    const arr = JSON.parse(product.features);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+})();
 ---
 
-<BaseLayout title={`${product.title} — مرکز طراحی و چاپ بلوط`} description={product.subtitle}>
+<BaseLayout title={`${product.title} — استودیو بلوط`} description={product.subtitle}>
   <Header />
 
-  <article>
-    <!-- ===================== HERO ===================== -->
-    <section class="gradient-hero">
-      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
-        <div>
-          <nav class="flex items-center gap-2 text-sm text-slate-500">
-            <a href="/" class="transition hover:text-brand-700">خانه</a>
-            <span class="divider-dot">/</span>
-            <a href="/#produkter" class="transition hover:text-brand-700">محصولات</a>
-            <span class="divider-dot">/</span>
-            <span class="font-semibold text-slate-700">{product.title}</span>
-          </nav>
+  <!-- ===================== PRODUCT HERO (DARK) ===================== -->
+  <section class="bg-[#17110e] py-12 fluted-glass-overlay">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="mb-6 text-xs text-stone-400">
+        <a href="/" class="hover:text-white">خانه</a> ›
+        <a href="/products" class="hover:text-white">محصولات</a> ›
+        <span class="font-semibold text-[#2dd4bf]">{product.title}</span>
+      </p>
 
-          <span class="mt-6 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-700">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <!-- اطلاعات محصول -->
+        <div class="order-2 lg:order-1 lg:col-span-6">
+          <span class="inline-block rounded-full border border-[#2dd4bf]/30 bg-[#211915] px-3.5 py-1 text-xs font-bold text-[#2dd4bf]">
             {product.category}
           </span>
-
-          <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+          <h1 class="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-5xl">
             {product.title}
           </h1>
-          <p class="mt-4 text-lg leading-relaxed text-slate-600">{product.subtitle}</p>
+          <p class="mt-4 text-base leading-relaxed text-stone-300">
+            {product.subtitle}
+          </p>
 
-          <!-- قیمت -->
-          <div class="mt-8 rounded-2xl border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
-            <div class="flex flex-wrap items-end justify-between gap-4">
-              <div class="text-slate-900">
-                <span class="text-sm text-slate-400">قیمت نقد</span>
-                <p class="text-3xl font-extrabold">{priceFormatted} <span class="text-lg">تومان</span></p>
-              </div>
-              <div class="rounded-xl bg-brand-50 px-5 py-3 text-brand-700">
-                <span class="text-xs font-bold">قیمت اقساطی</span>
-                <p class="text-2xl font-extrabold">{installmentFormatted} <span class="text-sm">تومان</span></p>
-                <span class="text-xs text-brand-500">در {installmentMonths} قسط</span>
-              </div>
+          <div class="mt-7 flex flex-wrap items-center gap-5">
+            <a href="#orderBox" class="btn-primary !px-6 !py-3.5 text-sm sm:text-base">
+              <span>🛍️</span>
+              سفارش مستقیم همین محصول
+            </a>
+            <div>
+              <p class="text-xs text-stone-400">شروع قیمت</p>
+              <p class="text-2xl font-extrabold text-[#2dd4bf]">
+                {product.price.toLocaleString('fa-IR')} تومان
+              </p>
             </div>
           </div>
 
-          <a href="#order" class="btn-primary mt-6 w-full !py-4">
-            🛒 ثبت سفارش و خرید اقساطی
-          </a>
-
-          <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
-            <span class="flex items-center gap-1.5">✅ تحویل سر وقت</span>
-            <span class="flex items-center gap-1.5">✅ کیفیت تضمینی</span>
-            <span class="flex items-center gap-1.5">✅ پشتیبانی ۲۴/۷</span>
-          </div>
+          {product.installment > 0 && (
+            <p class="mt-4 text-xs text-stone-400">
+              💳 امکان خرید اقساطی: <span class="font-bold text-white">{product.installment.toLocaleString('fa-IR')} تومان</span> در ۴ قسط
+            </p>
+          )}
         </div>
 
-        <!-- گالری -->
-        <div class="flex flex-col gap-4">
-          <div class="overflow-hidden rounded-3xl border border-slate-100 shadow-2xl shadow-slate-300/40">
+        <!-- گالری تصاویر -->
+        <div class="order-1 lg:order-2 lg:col-span-6">
+          <div class="overflow-hidden rounded-3xl border border-white/15 bg-[#211915] shadow-2xl">
             <img
-              id="mainImage"
-              src={product.image}
+              id="mainGalleryImg"
+              src={gallery[0]}
               alt={product.title}
-              class="aspect-[4/3] w-full object-cover"
-              loading="eager"
+              class="aspect-[16/10] w-full object-cover"
             />
           </div>
           {gallery.length > 1 && (
-            <div class="grid grid-cols-3 gap-4">
-              {gallery.slice(0, 3).map((g) => (
+            <div class="mt-3 grid grid-cols-3 gap-3">
+              {gallery.slice(0, 3).map((imgUrl, idx) => (
                 <button
                   type="button"
-                  onclick={`document.getElementById('mainImage').src = ${JSON.stringify(g)}`}
-                  class="overflow-hidden rounded-2xl border border-slate-100 transition hover:opacity-80"
+                  data-img={imgUrl}
+                  class:list={[
+                    'thumb-btn overflow-hidden rounded-xl border-2 transition',
+                    idx === 0 ? 'border-[#2dd4bf]' : 'border-white/10 opacity-75 hover:opacity-100',
+                  ]}
                 >
-                  <img src={g} alt="تصویر محصول" class="aspect-square w-full object-cover" loading="lazy" />
+                  <img src={imgUrl} alt={`${product.title} ${idx + 1}`} class="aspect-[16/10] w-full object-cover" />
                 </button>
               ))}
             </div>
           )}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ===================== FEATURES ===================== -->
-    {features.length > 0 && (
-      <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <div class="card flex items-center gap-3 p-5">
-              <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">✓</span>
-              <span class="font-semibold text-slate-800">{f}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- ===================== DESCRIPTION ===================== -->
-    <section class="bg-slate-50/60">
-      <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          درباره این محصول
+  <!-- ===================== TECHNICAL SPECS (CREAM) ===================== -->
+  <section class="bg-[#f7f4ef] py-16 text-[#17110e]">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <span class="text-xs font-bold text-[#c84b1e]">معرفی تخصصی و مشخصات فنی</span>
+        <h2 class="mt-2 text-2xl font-extrabold sm:text-3xl">
+          چرا این محصول در استودیو بلوط متمایز است؟
         </h2>
-        <p class="mt-6 whitespace-pre-line text-lg leading-relaxed text-slate-700">{product.description}</p>
+        <p class="mt-4 text-sm leading-relaxed text-stone-700">
+          {product.description}
+        </p>
 
-        <div class="mt-10 grid gap-5 sm:grid-cols-3">
-          <div class="card p-5">
-            <span class="text-2xl">⚡</span>
-            <h3 class="mt-3 font-bold text-slate-900">ارسال سریع</h3>
-            <p class="mt-1 text-sm text-slate-600">تحویل در ضربوی معین بعد از تایید طرح.</p>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-[#ebe5dc] bg-white p-4">
+            <p class="text-[11px] font-semibold text-stone-500">زمان آماده‌سازی</p>
+            <p class="mt-1 text-sm font-extrabold text-[#17110e]">۳ تا ۵ روز کاری</p>
           </div>
-          <div class="card p-5">
-            <span class="text-2xl">🛡️</span>
-            <h3 class="mt-3 font-bold text-slate-900">تضمین کیفیت</h3>
-            <p class="mt-1 text-sm text-slate-600">چاپ با بالاترین کیفیت و مواد اولیه باکیفیت.</p>
+          <div class="rounded-2xl border border-[#ebe5dc] bg-white p-4">
+            <p class="text-[11px] font-semibold text-stone-500">ضمانت و بسته‌بندی</p>
+            <p class="mt-1 text-sm font-extrabold text-[#17110e]">۱۲ ماه گارانتی + ارسال ایمن</p>
           </div>
-          <div class="card p-5">
-            <span class="text-2xl">💳</span>
-            <h3 class="mt-3 font-bold text-slate-900">پرداخت اقساطی</h3>
-            <p class="mt-1 text-sm text-slate-600">توانند در چند قسط راحت پرداخت کنید.</p>
+          <div class="rounded-2xl border border-[#ebe5dc] bg-white p-4">
+            <p class="text-[11px] font-semibold text-stone-500">ابعاد قابل سفارش</p>
+            <p class="mt-1 text-sm font-extrabold text-[#17110e]">استاندارد تا ابعاد دلخواه</p>
+          </div>
+          <div class="rounded-2xl border border-[#ebe5dc] bg-white p-4">
+            <p class="text-[11px] font-semibold text-stone-500">فرمت فایل طرح</p>
+            <p class="mt-1 text-sm font-extrabold text-[#17110e]">PNG / AI / PDF / لوگو</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ===================== ORDER FORM ===================== -->
-    <section id="order" class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-      <div class="card overflow-hidden">
-        <div class="grid md:grid-cols-5">
-          <div class="bg-gradient-to-br from-brand-600 to-indigo-700 p-8 text-white md:col-span-2">
-            <h2 class="text-2xl font-extrabold">ثبت سفارش</h2>
-            <p class="mt-3 text-brand-100">
-              اطلاعات خود را وارد کنید تا درخواست شما ثبت شود. بعد از ثبت،
-              با شما تماس برقرار می‌کنیم تا فرایند انجام شود.
-            </p>
-            <ul class="mt-6 space-y-3 text-sm text-brand-50">
-              <li class="flex items-center gap-2">✅ ثبت درخواست ۲۴ ساعته</li>
-              <li class="flex items-center gap-2">✅ مشاوره رایگان قبل از سفارش</li>
-              <li class="flex items-center gap-2">✅ پشتیبانی کامل پس از تحویل</li>
-            </ul>
-          </div>
-
-          <form id="orderForm" data-product-slug={product.slug} class="p-8 md:col-span-3">
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="sm:col-span-2">
-                <label for="name" class="mb-1.5 block text-sm font-semibold text-slate-700">نام و نام‌خانوادگی *</label>
-                <input id="name" name="name" required type="text" placeholder="نام خود را وارد کنید"
-                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
-              </div>
-              <div>
-                <label for="phone" class="mb-1.5 block text-sm font-semibold text-slate-700">شماره تلفن *</label>
-                <input id="phone" name="phone" required type="tel" placeholder="۰۹۱۲... "
-                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
-              </div>
-              <div>
-                <label for="email" class="mb-1.5 block text-sm font-semibold text-slate-700">ایمیل (اختیاری)</label>
-                <input id="email" name="email" type="email" placeholder="example@email.com"
-                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
-              </div>
-              <div class="sm:col-span-2">
-                <label for="address" class="mb-1.5 block text-sm font-semibold text-slate-700">نشانی/توضیحات تحویل</label>
-                <textarea id="address" name="address" rows="2" placeholder="نشانی و توضیحات مورد نیاز برای تحویل"
-                  class="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
-              </div>
-              <div class="sm:col-span-2">
-                <label for="note" class="mb-1.5 block text-sm font-semibold text-slate-700">توضیحات سفارش</label>
-                <textarea id="note" name="note" rows="3" placeholder="مشخصات اندازه، رنگ، طرح و هرآنچه نیاز به توضیح دارد"
-                  class="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
-              </div>
-            </div>
-
-            <div class="mt-5 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
-              <span class="font-bold">مبلغ برای ثبت:</span> {installmentFormatted} تومان (به صورت اقساطی)
-            </div>
-
-            <button type="submit" class="btn-primary mt-5 w-full !py-3.5">
-              ثبت سفارش و ادامه فرایند
-            </button>
-
-            <p id="formMessage" class="mt-3 hidden rounded-lg px-4 py-3 text-sm font-semibold"></p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== RELATED ===================== -->
-    {related.length > 0 && (
-      <section class="bg-slate-50/60 py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6">
-          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">محصولات مشابه</h2>
-          <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p) => (
-              <a href={`/product/${p.slug}`} class="card group flex flex-col overflow-hidden">
-                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                  <img src={p.image} alt={p.title} class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
-                </div>
-                <div class="p-5">
-                  <h3 class="font-bold text-slate-900 group-hover:text-brand-700">{p.title}</h3>
-                  <p class="mt-2 line-clamp-2 text-sm text-slate-600">{p.subtitle}</p>
-                  <p class="mt-3 font-extrabold text-brand-700">{p.price.toLocaleString('fa-IR')} تومان</p>
-                </div>
-              </a>
+        {features.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {features.map((f) => (
+              <span class="rounded-full bg-[#ebe5dc] px-3 py-1 text-xs font-bold text-[#17110e]">✓ {f}</span>
             ))}
           </div>
+        )}
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 lg:col-span-6">
+        <img
+          src={gallery[0]}
+          alt={product.title}
+          class="aspect-[4/5] w-full rounded-2xl object-cover shadow-md"
+          loading="lazy"
+        />
+        <img
+          src={gallery[1] || gallery[0]}
+          alt={product.title}
+          class="aspect-[4/5] w-full rounded-2xl object-cover shadow-md"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIRECT ORDER BOX (DARK) ===================== -->
+  <section id="orderBox" class="bg-[#17110e] py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="rounded-3xl border border-white/10 bg-[#211915] p-6 shadow-2xl sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-white sm:text-2xl">ثبت سفارش مستقیم این محصول</h2>
+            <p class="mt-1 text-xs text-stone-400">{product.title}</p>
+          </div>
+          <span class="rounded-lg border border-[#2dd4bf]/30 px-3 py-1 text-xs font-bold text-[#2dd4bf]">
+            محاسبه آنی قیمت
+          </span>
         </div>
-      </section>
-    )}
-  </article>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-stone-300">انتخاب سایز / ابعاد</label>
+            <select id="lpSize" class="w-full rounded-xl border border-white/10 bg-[#17110e] px-4 py-3 text-sm text-white outline-none focus:border-[#2dd4bf]">
+              <option value="سایز استاندارد (۳۰×۴۰)" data-mult="1">سایز استاندارد (۳۰×۴۰)</option>
+              <option value="سایز متوسط (۵۰×۷۰)" data-mult="1.5">سایز متوسط (۵۰×۷۰)</option>
+              <option value="سایز بزرگ سفارشی" data-mult="2.2">سایز بزرگ سفارشی</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-stone-300">نوع ساخت / متریال</label>
+            <select id="lpMat" class="w-full rounded-xl border border-white/10 bg-[#17110e] px-4 py-3 text-sm text-white outline-none focus:border-[#2dd4bf]">
+              <option value="تک‌رنگ استاندارد" data-extra="0">تک‌رنگ استاندارد</option>
+              <option value="ویژه با روکش محافظ" data-extra="45000">ویژه با روکش محافظ (+۴۵,۰۰۰)</option>
+              <option value="لوکس RGB / طلاکوب" data-extra="120000">لوکس RGB / طلاکوب (+۱۲۰,۰۰۰)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 grid items-end gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-stone-300">تعداد</label>
+            <div class="flex items-center justify-between rounded-xl border border-white/10 bg-[#17110e] px-3 py-2">
+              <button type="button" id="lpMinus" class="grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-lg font-bold text-white hover:bg-white/10">−</button>
+              <span id="lpQty" class="text-base font-extrabold text-white">1</span>
+              <button type="button" id="lpPlus" class="grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-lg font-bold text-white hover:bg-white/10">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-[#17110e] px-4 py-3 text-xs font-semibold text-stone-300 transition hover:border-[#2dd4bf] hover:text-white">
+              <span>📎</span>
+              <span id="lpFileName">آپلود فایل طرح یا لوگو (PNG / AI / PDF)</span>
+              <input id="lpFile" type="file" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.ai,.psd,.svg" />
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+          <div>
+            <p class="text-xs text-stone-400">مبلغ نهایی محاسبه‌شده</p>
+            <p id="lpTotal" class="text-2xl font-extrabold text-[#2dd4bf]">
+              {product.price.toLocaleString('fa-IR')} تومان
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button
+              id="lpAddCart"
+              type="button"
+              class="rounded-xl bg-[#c84b1e] px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-[#c84b1e]/25 transition hover:bg-[#d45526]"
+            >
+              🛍️ افزودن به سبد سفارش
+            </button>
+            <a
+              href="/cart"
+              class="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              رفتن به سبد خرید
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <Footer />
+</BaseLayout>
 
-  <script>
-    const form = document.getElementById('orderForm') as HTMLFormElement | null;
-    const message = document.getElementById('formMessage') as HTMLElement | null;
+<script is:inline define:vars={{ basePrice: product.price, pSlug: product.slug, pTitle: product.title, pImg: product.image }}>
+  (function () {
+    const mainImg = document.getElementById('mainGalleryImg');
+    document.querySelectorAll('.thumb-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.getAttribute('data-img');
+        if (mainImg && src) mainImg.src = src;
+        document.querySelectorAll('.thumb-btn').forEach((b) => b.classList.remove('border-[#2dd4bf]'));
+        btn.classList.add('border-[#2dd4bf]');
+      });
+    });
 
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (message) {
-        message.className = 'mt-3 hidden rounded-lg px-4 py-3 text-sm font-semibold';
-      }
+    const sizeEl = document.getElementById('lpSize');
+    const matEl = document.getElementById('lpMat');
+    const qtyEl = document.getElementById('lpQty');
+    const totalEl = document.getElementById('lpTotal');
+    const fileInput = document.getElementById('lpFile');
+    const fileNameEl = document.getElementById('lpFileName');
 
-      const data = new FormData(form);
-      const body = {
-        product_slug: form.dataset.productSlug || '',
-        customer_name: String(data.get('name') || ''),
-        customer_phone: String(data.get('phone') || ''),
-        customer_email: String(data.get('email') || ''),
-        address: String(data.get('address') || ''),
-        note: String(data.get('note') || ''),
-      };
+    let qty = 1;
+    let fileName = '';
 
-      try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const result = await res.json();
-        if (res.ok && result.ok) {
-          if (message) {
-            message.textContent = '✅ درخواست شما با موفقیت ثبت شد! در کوتاه‌ترین زمان ممکن با شما تماس برقرار می‌شود.';
-            message.className = 'mt-3 rounded-lg bg-green-50 px-4 py-3 text-sm font-semibold text-green-700';
-          }
-          form.reset();
-        } else {
-          if (message) {
-            message.textContent = '⚠️ ' + (result.error || 'خطا در ثبت درخواست. دوباره تلاش کنید.');
-            message.className = 'mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700';
-          }
-        }
-      } catch {
-        if (message) {
-          message.textContent = '⚠️ خطای شبکه. دوباره تلاش کنید.';
-          message.className = 'mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700';
-        }
+    function calc() {
+      const mult = Number(sizeEl?.selectedOptions[0]?.getAttribute('data-mult') || 1);
+      const extra = Number(matEl?.selectedOptions[0]?.getAttribute('data-extra') || 0);
+      const total = Math.round((basePrice * mult + extra) * qty);
+      if (totalEl) totalEl.textContent = total.toLocaleString('fa-IR') + ' تومان';
+      return total;
+    }
+
+    sizeEl?.addEventListener('change', calc);
+    matEl?.addEventListener('change', calc);
+    document.getElementById('lpMinus')?.addEventListener('click', () => {
+      if (qty > 1) { qty--; if (qtyEl) qtyEl.textContent = String(qty); calc(); }
+    });
+    document.getElementById('lpPlus')?.addEventListener('click', () => {
+      qty++; if (qtyEl) qtyEl.textContent = String(qty); calc();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (f && fileNameEl) {
+        fileName = f.name;
+        fileNameEl.textContent = f.name;
       }
     });
-  </script>
-</BaseLayout>
+
+    document.getElementById('lpAddCart')?.addEventListener('click', () => {
+      const total = calc();
+      const cart = JSON.parse(localStorage.getItem('baloot_cart') || '[]');
+      cart.push({
+        slug: pSlug,
+        title: pTitle,
+        image: pImg,
+        size: sizeEl?.value || 'استاندارد',
+        material: matEl?.value || 'استاندارد',
+        qty,
+        unitPrice: Math.round(total / qty),
+        total,
+        file: fileName || 'بدون فایل',
+      });
+      localStorage.setItem('baloot_cart', JSON.stringify(cart));
+      window.dispatchEvent(new Event('baloot-cart-updated'));
+      window.location.href = '/cart';
+    });
+
+    calc();
+  })();
+</script>

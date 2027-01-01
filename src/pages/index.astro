@@ -5,243 +5,276 @@ import Footer from '../components/Footer.astro';
 import { listProducts } from '../lib/db';
 import type { Product } from '../lib/db';
 
-const products: Product[] = await listProducts(true);
+const dbProducts: Product[] = await listProducts(true);
 
-const categories = [
-  { icon: '☕', name: 'چاپ روی لیوان', desc: 'لیوان‌های تبلیغاتی و هدیه با چاپ باکیفیت' },
-  { icon: '👕', name: 'چاپ روی لباس', desc: 'تیشرت، هودی و بلوز با چاپ دائمی' },
-  { icon: '🖼️', name: 'چاپ بنر و تابلو', desc: 'بنرهای تبلیغاتی و تابلوهای عرشه‌ای' },
-  { icon: '🎨', name: 'طراحی لوگو', desc: 'لوگوی حرفه‌ای و مینیمال برای برند شما' },
-  { icon: '📣', name: 'طراحی بنر', desc: 'بنرهای تبلیغاتی برای کمپین‌های شما' },
-  { icon: '📦', name: 'لوازم تبلیغاتی', desc: 'چاپ روی لوازم تبلیغاتی متنوع' },
+const showcaseItems = [
+  {
+    title: 'نئون، LED و چنلیوم',
+    desc: 'نورپردازی سردر فروشگاه و دکوراسیون داخلی در هر سایز و فونت.',
+    img: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=800&q=80',
+    href: '/products?cat=تابلو',
+  },
+  {
+    title: 'چاپ کاغذ، کارت و بروشور',
+    desc: 'چاپ A3 و A4، کارت ویزیت، تراکت، بروشور و استیکر در ابعاد دلخواه.',
+    img: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=800&q=80',
+    href: '/products?cat=چاپ',
+  },
+  {
+    title: 'چاپ لیوان و لباس سفارشی',
+    desc: 'لیوان مات و شفاف در انواع سایز و چاپ تیشرت با لباس رندوم یا شخصی.',
+    img: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80',
+    href: '/product/چاپ-روی-لیوان',
+  },
+  {
+    title: 'قاب عکس و پرچم تبلیغاتی',
+    desc: 'قاب عکس در سایزهای مختلف و چاپ پرچم ساحلی و رومیزی.',
+    img: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+    href: '/products?cat=هدایا',
+  },
 ];
 
-const steps = [
-  { icon: '💬', title: 'ثبت درخواست', desc: 'از صفحه محصول، اطلاعات خود را وارد کرده و درخواست خود را ثبت کنید.' },
-  { icon: '🎨', title: 'طراحی و proof', desc: 'طرح مورد نظر شما prepared و پیش‌نمونه برای تایید در اختیار شما گذاشته می‌شود.' },
-  { icon: '🖨️', title: 'چاپ و تولید', desc: 'پس از تایید، طرح با بالاترین کیفیت چاپ و تولید می‌شود.' },
-  { icon: '🚚', title: 'تحویل درب منزل', desc: 'محصول نهایی در ضربوی معین به درب منزل یا دفتر شما تحویل داده می‌شود.' },
+// ۱۵ خدمت اصلی استودیو بلوط
+const staticServices = [
+  { slug: 'قاب-عکس', group: 'هدایا', tag: 'هدایا و دکور', title: 'قاب عکس در سایزهای مختلف', desc: 'چاپ و قاب‌گیری حرفه‌ای از ابعاد رومیزی تا تابلوهای دیواری بزرگ با شیشه ضدرفلکس.', meta: 'سایز ۱۸×۱۳ تا ۱۰۰×۷۰', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-کاغذ', group: 'چاپ', tag: 'چاپ کاغذی', title: 'چاپ روی انواع کاغذ (A4, A3 و...)', desc: 'چاپ دیجیتال رنگی و سیاه‌وسفید روی کاغذ گلاسه، تحریر، کتان و مقوا در گرماژ متنوع.', meta: 'A5 / A4 / A3 و ابعاد خاص', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-بنر', group: 'چاپ', tag: 'چاپ لارج‌فرمت', title: 'چاپ روی بنر (سایزهای مختلف)', desc: 'چاپ بنر تبلیغاتی، مراسم و نمایشگاهی با جوهر مقاوم در برابر آفتاب و پانچ آماده نصب.', meta: 'عرض تا ۳۲۰ سانتی‌متر', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-استیکر', group: 'چاپ', tag: 'برچسب و بسته‌بندی', title: 'چاپ روی استیکر (سایزهای مختلف)', desc: 'استیکر ضدآب، شیشه‌ای، مات و برش‌خورده (دای‌کات) برای شیشه مغازه، محصول و لپ‌تاپ.', meta: 'برش اختصاصی در هر سایز', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-روی-لیوان', group: 'هدایا', tag: 'هدایای تبلیغاتی', title: 'چاپ روی لیوان (مات و شفاف)', desc: 'چاپ حرارتی ماندگار روی انواع سایز ماگ سرامیکی، لیوان مات، لیوان شیشه‌ای شفاف و حرارتی.', meta: 'انواع سایز • مات و شفاف', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-روی-لباس', group: 'هدایا', tag: 'پوشاک اختصاصی', title: 'چاپ روی لباس (رندوم یا شخصی)', desc: 'چاپ DTF و سابلیمیشن قابل شست‌وشو روی تیشرت و هودی مجموعه یا لباس ارسالی خود مشتری.', meta: 'لباس آماده یا لباس مشتری', cta: 'ثبت سفارش' },
+  { slug: 'تابلو-led', group: 'تابلو', tag: 'تابلوهای نوری', title: 'ساخت تابلو LED در هر سایزی', desc: 'تابلوهای LED ثابت و روان پرنور با مصرف بهینه و دید عالی در روز و شب برای ویترین مغازه.', meta: 'ساخت در هر ابعاد', cta: 'استعلام و سفارش' },
+  { slug: 'تابلو-نئون', group: 'تابلو', tag: 'تابلوهای نوری', title: 'ساخت تابلو NEON در هر سایزی', desc: 'نئون فلکسی نسل جدید روی پلکسی شفاف، ایده‌آل برای کافه، اتاق گیمینگ و دکور مدرن.', meta: 'تک‌رنگ و RGB دلخواه', cta: 'استعلام و سفارش' },
+  { slug: 'تابلو-چنلیوم', group: 'تابلو', tag: 'تابلوهای نوری', title: 'ساخت تابلو چنلیوم (هر طرح و سایزی)', desc: 'حروف برجسته چنلیوم ضدآب با نوراندریک، لبه طلایی یا مشکی و ضمانت نورپردازی.', meta: 'طراحی سه‌بعدی رایگان', cta: 'استعلام و سفارش' },
+  { slug: 'پرچم-ساحلی', group: 'هدایا', tag: 'پرچم و نمایشگاه', title: 'انواع پرچم ساحلی (با هر طرحی)', desc: 'چاپ دورو پارچه ساتن ضخیم همراه با میله استیل مقاوم و پایه گرانول سنگین.', meta: 'ارتفاع ۲۵۰ تا ۳۵۰ سانت', cta: 'ثبت سفارش' },
+  { slug: 'پرچم-رومیزی', group: 'هدایا', tag: 'پرچم و نمایشگاه', title: 'انواع پرچم رومیزی (با هر طرحی)', desc: 'پرچم رومیزی ساتن براق و مات ریشه‌دار با پایه سنگی یا استیل برای میز مدیریت و همایش.', meta: 'پایه T یا سنگی', cta: 'ثبت سفارش' },
+  { slug: 'تابلو-پلکسی', group: 'تابلو', tag: 'حکاکی لیزری', title: 'تابلو پلکسی حکاکی (با هر نوشته‌ای)', desc: 'حکاکی دقیق لیزری روی پلکسی شفاف، مشکی یا طلایی با اسپیسر استیل و نورپردازی مخفی.', meta: 'پلاک دفتر، راهنما و هدیه', cta: 'ثبت سفارش' },
+  { slug: 'کارت-ویزیت', group: 'چاپ', tag: 'اوراق اداری', title: 'انواع سایز کارت ویزیت (هر طرحی)', desc: 'کارت ویزیت لمینت مات، سلفون مخملی، دورگرد، مربع و طلاکوب در تیراژ فوری و افست.', meta: 'تحویل از ۲۴ ساعت', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-تراکت', group: 'چاپ', tag: 'تبلیغات چاپی', title: 'انواع تراکت (در هر طرحی)', desc: 'چاپ تراکت گلاسه و تحریر یک‌رو و دورو با رنگ‌بندی زنده و برش دقیق برای معرفی کسب‌وکار.', meta: 'تیراژ ۵۰۰ تا ۱۰,۰۰۰', cta: 'ثبت سفارش' },
+  { slug: 'چاپ-بروشور', group: 'چاپ', tag: 'کاتالوگ و معرفی', title: 'انواع بروشور (در هر طرحی)', desc: 'بروشور دولَت و سه‌لَت با خط‌تا دقیق و روکش سلفون برای معرفی حرفه‌ای محصولات و منو.', meta: 'دولَت و سه‌لَت خط‌تادار', cta: 'ثبت سفارش' },
 ];
 ---
 
-<BaseLayout>
+<BaseLayout title="بلوط — استودیو چاپ آنلاین، هدایا و تابلوسازی مدرن">
   <Header />
 
   <!-- ===================== HERO ===================== -->
-  <section class="gradient-hero">
-    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
-      <div>
-        <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-700">
-          ✨ چاپ و طراحی حرفه‌ای با قیمت اقساطی
-        </span>
-        <h1 class="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-          تمام نیازهای <span class="gradient-text">چاپ و طراحی</span> شما،
-          <br />
-          در یک پلتفرم حرفه‌ای
+  <section class="relative overflow-hidden bg-[#17110e] fluted-glass-overlay">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+      <!-- متن Hero -->
+      <div class="lg:col-span-7">
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#2dd4bf]/30 bg-[#211915]/90 px-4 py-1.5 text-xs font-semibold text-[#2dd4bf]">
+          <span>🚚 ارسال سریع به سراسر کشور</span>
+          <span class="text-white/20">|</span>
+          <span class="text-stone-300">۱۵ خدمت تخصصی چاپ و تابلو</span>
+        </div>
+
+        <h1 class="mt-6 text-3xl font-extrabold leading-[1.35] tracking-tight text-white sm:text-5xl">
+          از درخشش <span class="text-[#2dd4bf]">نئون و چنلیوم</span> تا
+          <br class="hidden sm:block" />
+          چاپ اختصاصی روی هر سطح
         </h1>
-        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-          از چاپ روی لیوان و لباس تا چاپ بنر و تابلو، طراحی لوگو و بنر تبلیغاتی.
-          منتجات با صفحه‌های لندینگ حرفه‌ای و امکان خرید اقساطی — هم‌tingی شيء‌را بهراحتی سفارش دهید.
+
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-stone-300 sm:text-lg">
+          در استودیو بلوط، سفارش آنلاین کارت ویزیت، بروشور، لیوان مات و شفاف، لباس، قاب عکس و ساخت
+          تابلوهای LED، نئون و پلکسی را در هر سایز و طرحی با کیفیت کارگاهی ثبت کنید.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#produkter" class="btn-primary">
-            مشاهده محصولات
-            <span aria-hidden="true">→</span>
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a href="#services" class="btn-primary !px-6 !py-3 text-sm sm:text-base">
+            <span>🛍️</span>
+            مشاهده و سفارش خدمات
           </a>
-          <a href="#prosess" class="btn-ghost">روند کار</a>
-        </div>
-
-        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-500">
-          <span class="flex items-center gap-2">✅ کیفیت تضمینی</span>
-          <span class="flex items-center gap-2">✅ تحویل سر وقت</span>
-          <span class="flex items-center gap-2">✅ قیمت اقساطی</span>
+          <a href="#showcase" class="btn-ghost !px-6 !py-3 text-sm sm:text-base">
+            گالری پارالکس نمونه‌کارها
+          </a>
         </div>
       </div>
 
-      <div class="relative">
-        <div class="overflow-hidden rounded-3xl border border-slate-100 shadow-2xl shadow-slate-300/50">
+      <!-- کارت‌های تصویری Hero -->
+      <div class="grid grid-cols-2 gap-4 lg:col-span-5">
+        <a href="/products?cat=تابلو" class="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#211915] shadow-2xl">
           <img
-            src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=1000&q=80"
-            alt="چاپ حرفه‌ای روی لیوان و لباس"
-            class="aspect-[4/3] w-full object-cover"
-            loading="eager"
+            src="https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=700&q=80"
+            alt="تابلو نئون، LED و چنلیوم"
+            class="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
           />
-        </div>
-        <div class="absolute -bottom-5 -start-5 hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:block">
-          <div class="flex items-center gap-3">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-2xl">✅</span>
-            <div>
-              <p class="text-sm font-bold text-slate-900">برای سفارش، فقط یک کلیک</p>
-              <p class="text-xs text-slate-500">با صفحه‌های لندینگ حرفه‌ای</p>
-            </div>
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4">
+            <p class="text-sm font-extrabold text-white">تابلو نئون، LED و چنلیوم</p>
+            <p class="mt-0.5 text-[11px] text-[#2dd4bf]">ساخت در هر ابعاد و طرح</p>
           </div>
-        </div>
-        <div class="absolute -end-5 -top-5 hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:block">
-          <div class="flex items-center gap-3">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-2xl">💳</span>
-            <div>
-              <p class="text-sm font-bold text-slate-900">خرید اقساطی</p>
-              <p class="text-xs text-slate-500">بسته به محصول</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== STATS ===================== -->
-  <section class="border-y border-slate-100 bg-slate-50/60">
-    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4">
-      <div class="text-center">
-        <p class="text-3xl font-extrabold text-brand-700">500+</p>
-        <p class="mt-1 text-sm text-slate-500">سفارش انجام‌شده</p>
-      </div>
-      <div class="text-center">
-        <p class="text-3xl font-extrabold text-brand-700">۱۰+</p>
-        <p class="mt-1 text-sm text-slate-500">سال سابقه کار</p>
-      </div>
-      <div class="text-center">
-        <p class="text-3xl font-extrabold text-brand-700">۱۰۰%</p>
-        <p class="mt-1 text-sm text-slate-500">تضمین کیفیت</p>
-      </div>
-      <div class="text-center">
-        <p class="text-3xl font-extrabold text-brand-700">۲۴/۷</p>
-        <p class="mt-1 text-sm text-slate-500">تماس و پشتیبانی</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== CATEGORIES ===================== -->
-  <section id="tjenester" class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-    <div class="mx-auto max-w-2xl text-center">
-      <span class="text-sm font-bold uppercase tracking-wider text-brand-600">خدمات</span>
-      <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        چه چیزهایی را برای شما چاپ می‌کنیم؟
-      </h2>
-      <p class="mt-4 text-lg text-slate-600">
-        تمام خدمات چاپ و طراحی در یک مکان، با کیفیتی حرفه‌ای و قیمتی منصفانه.
-      </p>
-    </div>
-
-    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((c) => (
-        <a href="#produkter" class="card group flex flex-col gap-3 p-6">
-          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl transition group-hover:scale-110">
-            {c.icon}
-          </span>
-          <h3 class="text-lg font-bold text-slate-900">{c.name}</h3>
-          <p class="text-sm leading-relaxed text-slate-600">{c.desc}</p>
-          <span class="mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand-600">
-            مشاهده محصول
-            <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
-          </span>
         </a>
-      ))}
+
+        <a href="/product/چاپ-روی-لیوان" class="group relative mt-6 overflow-hidden rounded-2xl border border-white/15 bg-[#211915] shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80"
+            alt="لیوان مات و شفاف + لباس"
+            class="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4">
+            <p class="text-sm font-extrabold text-white">لیوان مات و شفاف + لباس</p>
+            <p class="mt-0.5 text-[11px] text-[#2dd4bf]">ارسال لباس رندوم یا شخصی</p>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- ===================== PRODUCTS ===================== -->
-  <section id="produkter" class="bg-slate-50/60 py-20">
+  <!-- ===================== SHOWCASE ===================== -->
+  <section id="showcase" class="border-y border-white/10 bg-[#1c1512] py-14">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span class="text-sm font-bold uppercase tracking-wider text-brand-600">محصولات</span>
-          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            محصولات با صفحه لندینگ حرفه‌ای
-          </h2>
-          <p class="mt-4 max-w-xl text-lg text-slate-600">
-            هر محصول یک صفحه لندینگ کامل با اطلاعات، گالری و امکان ثبت سفارش دارد.
-          </p>
+          <h2 class="text-2xl font-extrabold text-white sm:text-3xl">ویترین متحرک کارگاه بلوط</h2>
+          <p class="mt-1.5 text-sm text-stone-400">با اسکرول صفحه، لایه‌های ویترین نمونه‌کارها با سرعت‌های متفاوت حرکت می‌کنند.</p>
         </div>
-        <p class="text-sm text-slate-500">بروزرسانی: مداوم</p>
+        <span class="text-xs font-semibold text-[#2dd4bf]">اسکرول و لمس ←</span>
       </div>
 
-      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => {
-          const features = JSON.parse(p.features) as string[];
-          return (
-            <a href={`/product/${p.slug}`} class="card group flex flex-col overflow-hidden">
-              <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <span class="absolute start-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-700 shadow">
-                  {p.category}
-                </span>
-              </div>
-              <div class="flex flex-1 flex-col p-5">
-                <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-700">{p.title}</h3>
-                <p class="mt-2 line-clamp-2 flex-1 text-sm text-slate-600">{p.subtitle}</p>
+      <div class="no-scrollbar mt-8 flex gap-5 overflow-x-auto pb-4">
+        {showcaseItems.map((item) => (
+          <a
+            href={item.href}
+            class="group relative w-72 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#211915] transition hover:border-[#2dd4bf]/50 sm:w-80"
+          >
+            <div class="aspect-[16/10] overflow-hidden">
+              <img
+                src={item.img}
+                alt={item.title}
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-4">
+              <h3 class="text-base font-bold text-white group-hover:text-[#2dd4bf]">{item.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-400">{item.desc}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 
-                <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4">
-                  <div class="text-sm">
-                    <span class="text-slate-400">قیمت: </span>
-                    <span class="font-extrabold text-slate-900">{p.price.toLocaleString('fa-IR')} تومان</span>
-                    <span class="divider-dot" />
-                    <span class="font-bold text-brand-600">{p.installment.toLocaleString('fa-IR')} تومان اقساطی</span>
-                  </div>
-                  <span class="text-sm font-bold text-brand-700 group-hover:underline">مشاهده →</span>
+  <!-- ===================== 15 SERVICES (LIGHT CREAM) ===================== -->
+  <section id="services" class="bg-[#f7f4ef] py-16 text-[#17110e]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#17110e] sm:text-3xl">سفارش آنلاین تمام ۱۵ خدمت بلوط</h2>
+          <p class="mt-2 max-w-2xl text-sm text-stone-600">
+            دسته‌بندی مورد نظر را انتخاب کنید، مشخصات را ببینید و همین حالا سفارش خود را با قابلیت ارسال طرح ثبت کنید.
+          </p>
+        </div>
+
+        <!-- فیلتر دسته‌بندی -->
+        <div class="flex flex-wrap gap-2" id="serviceFilters">
+          <button data-filter="all" class="filter-btn rounded-full bg-[#c84b1e] px-4 py-2 text-xs font-bold text-white shadow-sm transition">
+            همه خدمات (۱۵)
+          </button>
+          <button data-filter="تابلو" class="filter-btn rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-stone-700 transition hover:border-[#c84b1e]">
+            تابلو و حکاکی
+          </button>
+          <button data-filter="چاپ" class="filter-btn rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-stone-700 transition hover:border-[#c84b1e]">
+            چاپ و تبلیغات
+          </button>
+          <button data-filter="هدایا" class="filter-btn rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-stone-700 transition hover:border-[#c84b1e]">
+            هدایا، قاب و پرچم
+          </button>
+        </div>
+      </div>
+
+      <!-- گرید کارت‌های خدمات -->
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" id="servicesGrid">
+        {staticServices.map((s) => {
+          const matchedDb = dbProducts.find((p) => p.slug === s.slug || p.title.includes(s.title.slice(0, 10)));
+          const targetHref = matchedDb ? `/product/${matchedDb.slug}` : `/products?service=${encodeURIComponent(s.slug)}`;
+          return (
+            <div
+              data-group={s.group}
+              class="service-card flex flex-col justify-between rounded-2xl border border-[#ebe5dc] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c84b1e]/40 hover:shadow-md"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-lg bg-[#f7f4ef] px-2.5 py-1 text-[11px] font-bold text-stone-600">{s.tag}</span>
+                  <span class="text-xs text-stone-400">🌰</span>
                 </div>
-                {features.length > 0 && (
-                  <div class="mt-3 flex flex-wrap gap-1.5">
-                    {features.slice(0, 2).map((f) => (
-                      <span class="rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{f}</span>
-                    ))}
-                  </div>
-                )}
+                <h3 class="mt-3 text-base font-extrabold text-[#17110e]">{s.title}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-stone-600">{s.desc}</p>
               </div>
-            </a>
+
+              <div class="mt-5 flex items-center justify-between border-t border-stone-100 pt-3.5">
+                <span class="text-[11px] font-semibold text-stone-500">{s.meta}</span>
+                <a
+                  href={targetHref}
+                  class="rounded-xl bg-[#c84b1e] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#d45526]"
+                >
+                  {s.cta}
+                </a>
+              </div>
+            </div>
           );
         })}
       </div>
     </div>
   </section>
 
-  <!-- ===================== PROCESS ===================== -->
-  <section id="prosess" class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-    <div class="mx-auto max-w-2xl text-center">
-      <span class="text-sm font-bold uppercase tracking-wider text-brand-600">روند کار</span>
-      <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        چگونه سفارش خود را انجام دهیم؟
-      </h2>
-      <p class="mt-4 text-lg text-slate-600">فرایند ساده و سریع، از ثبت درخواست تا تحویل درب منزل.</p>
-    </div>
+  <!-- ===================== BOTTOM CTA ===================== -->
+  <section class="bg-[#17110e] py-14">
+    <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
+      <div class="grid grid-cols-2 gap-4 lg:col-span-5">
+        <img
+          src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80"
+          alt="نمونه‌کار قاب و تابلو"
+          class="aspect-[4/3] w-full rounded-2xl border border-white/10 object-cover"
+          loading="lazy"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=600&q=80"
+          alt="نمونه‌کار چاپ کاغذ و بروشور"
+          class="aspect-[4/3] w-full rounded-2xl border border-white/10 object-cover"
+          loading="lazy"
+        />
+      </div>
 
-    <div class="mt-12 grid gap-5 md:grid-cols-4">
-      {steps.map((s, i) => (
-        <div class="card relative p-6 text-center">
-          <span class="absolute start-5 top-5 text-3xl font-extrabold text-slate-200">{i + 1}</span>
-          <span class="relative grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl mx-auto">{s.icon}</span>
-          <h3 class="mt-4 text-base font-bold text-slate-900">{s.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-600">{s.desc}</p>
+      <div class="lg:col-span-7">
+        <h2 class="text-2xl font-extrabold text-white sm:text-3xl">نورپردازی و حکاکی اختصاصی برای برند شما</h2>
+        <p class="mt-3 text-sm leading-relaxed text-stone-300">
+          از تابلوهای نئون و LED سفارشی تا حروف برجسته چنلیوم و پلاک‌های پلکسی حکاکی‌شده؛
+          پیش‌نمایش طرح پیش از ساخت آماده می‌شود و با بسته‌بندی ایمن به سراسر ایران ارسال می‌گردد.
+        </p>
+        <div class="mt-6">
+          <a href="/products?cat=تابلو" class="inline-flex items-center gap-2 rounded-xl bg-[#14b8a6] px-6 py-3 text-sm font-extrabold text-[#17110e] transition hover:bg-[#2dd4bf]">
+            استعلام قیمت فوری تابلو
+          </a>
         </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- ===================== CTA / CONTACT ===================== -->
-  <section id="تماس" class="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-    <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 px-6 py-14 text-center shadow-2xl shadow-brand-500/30 sm:px-12">
-      <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-        آماده‌اید؟ سفارش خود را همین الان ثبت کنید.
-      </h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-brand-100">
-        با ما تماس بگیرید یا از بین محصولات، همین الان درخواست خود را ثبت کنید.
-      </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-4">
-        <a href="#produkter" class="rounded-xl bg-white px-7 py-3.5 font-bold text-brand-700 shadow-lg transition hover:-translate-y-0.5">
-          مشاهده محصولات
-        </a>
-        <a href="tel:02112345678" class="rounded-xl border border-white/40 px-7 py-3.5 font-bold text-white transition hover:bg-white/10">
-          📞 تماس با ما
-        </a>
       </div>
     </div>
   </section>
 
   <Footer />
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.service-card');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+        buttons.forEach((b) => {
+          b.className = 'filter-btn rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-stone-700 transition hover:border-[#c84b1e]';
+        });
+        btn.className = 'filter-btn rounded-full bg-[#c84b1e] px-4 py-2 text-xs font-bold text-white shadow-sm transition';
+
+        cards.forEach((card) => {
+          const group = card.getAttribute('data-group');
+          if (filter === 'all' || group === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  })();
+</script>

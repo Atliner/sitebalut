@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="سبد خرید و ثبت نهایی سفارش — استودیو بلوط">
+  <Header />
+
+  <section class="bg-[#17110e] py-12 fluted-glass-overlay">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold text-[#2dd4bf]">خانه › محصولات و چاپ آنلاین › سبد خرید و ثبت نهایی</p>
+          <h1 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">سبد خرید و ثبت نهایی سفارش</h1>
+          <p class="mt-2 text-sm text-stone-300">
+            اقلام سبد خود را بازبینی کنید و مراحل احراز هویت، مشخصات، آدرس و پرداخت را به‌صورت گام‌به‌گام تکمیل نمایید.
+          </p>
+        </div>
+        <span class="rounded-full border border-white/15 bg-[#211915] px-4 py-2 text-xs font-semibold text-stone-200">
+          🔒 پرداخت امن شاپرک و اقساط ۴ ماهه
+        </span>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-12">
+        <!-- خلاصه فاکتور (چپ در دسکتاپ) -->
+        <div class="order-2 rounded-3xl border border-white/10 bg-[#211915] p-6 lg:order-1 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <h2 class="text-base font-extrabold text-white">خلاصه فاکتور سفارش</h2>
+            <span class="text-xs font-bold text-[#2dd4bf]">ارسال رایگان</span>
+          </div>
+
+          <div class="mt-5 space-y-3 text-xs">
+            <div class="flex justify-between">
+              <span class="text-stone-400">جمع مبلغ اقلام (نقدی):</span>
+              <span id="cartSubtotal" class="font-bold text-white">۰ تومان</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-400">هزینه بسته‌بندی و ارسال:</span>
+              <span class="font-bold text-[#2dd4bf]">رایگان</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-white/10 pt-4">
+              <span class="text-sm text-stone-300">مبلغ قابل پرداخت (آنلاین):</span>
+              <span id="cartTotal" class="text-2xl font-extrabold text-[#2dd4bf]">۰ تومان</span>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-white/10 bg-[#17110e] p-4 text-xs">
+            <p class="font-bold text-[#2dd4bf]">پیش‌نمایش اطلاعات ثبت‌شده</p>
+            <div class="mt-2.5 space-y-1.5 text-stone-300">
+              <p>شماره موبایل: <span id="prevPhone" class="text-white">در انتظار ثبت</span></p>
+              <p>تحویل‌گیرنده: <span id="prevName" class="text-white">ثبت نشده</span></p>
+              <p>آدرس: <span id="prevAddr" class="text-white">ثبت نشده</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- اقلام سبد + فرم ۴ مرحله‌ای (راست در دسکتاپ) -->
+        <div class="order-1 space-y-6 lg:order-2 lg:col-span-7">
+          <!-- اقلام سبد -->
+          <div class="rounded-3xl border border-white/10 bg-[#211915] p-6">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+              <h2 class="text-base font-extrabold text-white">🛍️ اقلام سبد سفارش</h2>
+              <span id="cartBadgeInfo" class="text-xs font-bold text-[#2dd4bf]">۰ محصول</span>
+            </div>
+
+            <div id="cartItemsList" class="mt-4 space-y-3"></div>
+          </div>
+
+          <!-- تکمیل اطلاعات و ثبت نهایی -->
+          <div class="rounded-3xl border border-white/10 bg-[#211915] p-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-white">تکمیل اطلاعات و ثبت نهایی</h2>
+              <span id="stepLabel" class="text-xs font-bold text-[#2dd4bf]">مرحله ۱ از ۴</span>
+            </div>
+
+            <!-- تب‌های ۴ مرحله -->
+            <div class="mt-4 grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+              <button type="button" data-step="1" class="step-tab rounded-xl bg-[#c84b1e] py-2 text-white">۱. موبایل</button>
+              <button type="button" data-step="2" class="step-tab rounded-xl border border-white/10 bg-[#17110e] py-2 text-stone-400">۲. نام و خانوادگی</button>
+              <button type="button" data-step="3" class="step-tab rounded-xl border border-white/10 bg-[#17110e] py-2 text-stone-400">۳. آدرس ارسال</button>
+              <button type="button" data-step="4" class="step-tab rounded-xl border border-white/10 bg-[#17110e] py-2 text-stone-400">۴. روش پرداخت</button>
+            </div>
+
+            <form id="checkoutForm" class="mt-6 space-y-4">
+              <div id="step1" class="step-panel space-y-3">
+                <label class="block text-xs font-semibold text-stone-300">شماره موبایل</label>
+                <input id="inpPhone" type="tel" dir="ltr" placeholder="09123456789" class="w-full rounded-xl border border-white/10 bg-[#17110e] px-4 py-3 text-sm text-white outline-none focus:border-[#2dd4bf]" />
+                <button type="button" id="nextTo2" class="w-full rounded-xl bg-[#c84b1e] py-3 text-sm font-bold text-white hover:bg-[#d45526]">ادامه به مرحله بعد</button>
+              </div>
+
+              <div id="step2" class="step-panel hidden space-y-3">
+                <label class="block text-xs font-semibold text-stone-300">نام و نام خانوادگی تحویل‌گیرنده</label>
+                <input id="inpName" type="text" placeholder="مثلاً: علی محمدی" class="w-full rounded-xl border border-white/10 bg-[#17110e] px-4 py-3 text-sm text-white outline-none focus:border-[#2dd4bf]" />
+                <button type="button" id="nextTo3" class="w-full rounded-xl bg-[#c84b1e] py-3 text-sm font-bold text-white hover:bg-[#d45526]">ادامه به آدرس</button>
+              </div>
+
+              <div id="step3" class="step-panel hidden space-y-3">
+                <label class="block text-xs font-semibold text-stone-300">آدرس دقیق ارسال و کد پستی</label>
+                <textarea id="inpAddr" rows="3" placeholder="استان، شهر، خیابان، پلاک، کد پستی..." class="w-full rounded-xl border border-white/10 bg-[#17110e] px-4 py-3 text-sm text-white outline-none focus:border-[#2dd4bf]"></textarea>
+                <button type="button" id="nextTo4" class="w-full rounded-xl bg-[#c84b1e] py-3 text-sm font-bold text-white hover:bg-[#d45526]">ادامه به روش پرداخت</button>
+              </div>
+
+              <div id="step4" class="step-panel hidden space-y-4">
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#2dd4bf]/40 bg-[#17110e] p-4">
+                    <input type="radio" name="payMethod" value="نقدی آنلاین" checked class="accent-[#c84b1e]" />
+                    <span class="text-xs font-bold text-white">پرداخت نقدی آنلاین (شاپرک)</span>
+                  </label>
+                  <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#17110e] p-4">
+                    <input type="radio" name="payMethod" value="اقساطی ۴ ماهه اسنپ‌پی" class="accent-[#c84b1e]" />
+                    <span class="text-xs font-bold text-white">پرداخت اقساطی ۴ ماهه (به‌زودی اسنپ‌پی)</span>
+                  </label>
+                </div>
+
+                <button type="submit" id="submitOrderBtn" class="w-full rounded-xl bg-[#14b8a6] py-3.5 text-sm font-extrabold text-[#17110e] transition hover:bg-[#2dd4bf]">
+                  ✅ ثبت نهایی سفارش
+                </button>
+              </div>
+
+              <div id="orderMsg" class="hidden rounded-xl p-3 text-xs font-bold"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const listEl = document.getElementById('cartItemsList');
+    const subEl = document.getElementById('cartSubtotal');
+    const totEl = document.getElementById('cartTotal');
+    const badgeEl = document.getElementById('cartBadgeInfo');
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem('baloot_cart') || '[]'); } catch { return []; }
+    }
+    function saveCart(c) {
+      localStorage.setItem('baloot_cart', JSON.stringify(c));
+      window.dispatchEvent(new Event('baloot-cart-updated'));
+      renderCart();
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      if (!listEl) return;
+      if (cart.length === 0) {
+        listEl.innerHTML = '<div class="rounded-2xl border border-white/10 bg-[#17110e] p-6 text-center text-xs text-stone-400">سبد سفارش شما خالی است. <a href="/products" class="font-bold text-[#2dd4bf] underline">مشاهده محصولات</a></div>';
+        if (subEl) subEl.textContent = '۰ تومان';
+        if (totEl) totEl.textContent = '۰ تومان';
+        if (badgeEl) badgeEl.textContent = '۰ محصول';
+        return;
+      }
+
+      let totalSum = 0;
+      let totalQty = 0;
+      listEl.innerHTML = cart.map((item, idx) => {
+        const lineTotal = Number(item.total) || (Number(item.unitPrice || 0) * Number(item.qty || 1));
+        totalSum += lineTotal;
+        totalQty += Number(item.qty || 1);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#17110e] p-4">
+            <div class="flex items-center gap-3">
+              <img src="${item.image || ''}" alt="${item.title}" class="h-14 w-14 rounded-xl object-cover bg-stone-800" />
+              <div>
+                <p class="text-sm font-bold text-white">${item.title}</p>
+                <p class="text-[11px] text-stone-400">سایز: ${item.size || 'استاندارد'} | فایل: ${item.file || 'ندارد'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-extrabold text-[#2dd4bf]">${lineTotal.toLocaleString('fa-IR')} تومان</span>
+              <button type="button" data-del="${idx}" class="del-btn rounded-lg border border-white/10 px-2.5 py-1 text-xs text-stone-400 hover:border-red-500/40 hover:text-red-400">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (subEl) subEl.textContent = totalSum.toLocaleString('fa-IR') + ' تومان';
+      if (totEl) totEl.textContent = totalSum.toLocaleString('fa-IR') + ' تومان';
+      if (badgeEl) badgeEl.textContent = `${cart.length} محصول (${totalQty} عدد)`;
+
+      document.querySelectorAll('.del-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-del'));
+          const c = getCart();
+          c.splice(i, 1);
+          saveCart(c);
+        });
+      });
+    }
+
+    renderCart();
+
+    // مدیریت مراحل ۴گانه
+    function goStep(n) {
+      document.querySelectorAll('.step-panel').forEach((p, idx) => {
+        p.classList.toggle('hidden', idx + 1 !== n);
+      });
+      document.querySelectorAll('.step-tab').forEach((t, idx) => {
+        t.className = idx + 1 === n
+          ? 'step-tab rounded-xl bg-[#c84b1e] py-2 text-white'
+          : 'step-tab rounded-xl border border-white/10 bg-[#17110e] py-2 text-stone-400';
+      });
+      const lbl = document.getElementById('stepLabel');
+      if (lbl) lbl.textContent = `مرحله ${n} از ۴`;
+    }
+
+    document.querySelectorAll('.step-tab').forEach((t) => {
+      t.addEventListener('click', () => goStep(Number(t.getAttribute('data-step'))));
+    });
+
+    const inpPhone = document.getElementById('inpPhone');
+    const inpName = document.getElementById('inpName');
+    const inpAddr = document.getElementById('inpAddr');
+
+    document.getElementById('nextTo2')?.addEventListener('click', () => {
+      document.getElementById('prevPhone').textContent = inpPhone?.value || 'ثبت نشده';
+      goStep(2);
+    });
+    document.getElementById('nextTo3')?.addEventListener('click', () => {
+      document.getElementById('prevName').textContent = inpName?.value || 'ثبت نشده';
+      goStep(3);
+    });
+    document.getElementById('nextTo4')?.addEventListener('click', () => {
+      document.getElementById('prevAddr').textContent = inpAddr?.value || 'ثبت نشده';
+      goStep(4);
+    });
+
+    document.getElementById('checkoutForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cart = getCart();
+      const msgEl = document.getElementById('orderMsg');
+      if (cart.length === 0) {
+        if (msgEl) { msgEl.textContent = 'سبد خرید خالی است!'; msgEl.className = 'rounded-xl bg-red-500/20 p-3 text-xs font-bold text-red-300'; }
+        return;
+      }
+
+      const firstSlug = cart[0].slug || 'چاپ-روی-لیوان';
+      const note = cart.map((c) => `${c.title} (${c.qty} عدد، ${c.size})`).join(' + ');
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_slug: firstSlug,
+            customer_name: inpName?.value || 'مشتری بلوط',
+            customer_phone: inpPhone?.value || '09120000000',
+            address: inpAddr?.value || '',
+            note,
+          }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.removeItem('baloot_cart');
+          window.dispatchEvent(new Event('baloot-cart-updated'));
+          if (msgEl) {
+            msgEl.textContent = `✅ سفارش شما با کد پیگیری #${data.order_id} با موفقیت ثبت شد!`;
+            msgEl.className = 'rounded-xl bg-emerald-500/20 p-3 text-xs font-bold text-emerald-300';
+          }
+          renderCart();
+        } else {
+          if (msgEl) {
+            msgEl.textContent = data.error || 'خطا در ثبت سفارش';
+            msgEl.className = 'rounded-xl bg-red-500/20 p-3 text-xs font-bold text-red-300';
+          }
+        }
+      } catch {
+        if (msgEl) {
+          msgEl.textContent = 'خطا در ارتباط با سرور';
+          msgEl.className = 'rounded-xl bg-red-500/20 p-3 text-xs font-bold text-red-300';
+        }
+      }
+    });
+  })();
+</script>

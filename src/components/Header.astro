@@ -1,38 +1,100 @@
 ---
 const nav = [
-  { href: '/', label: 'خانه' },
-  { href: '/#produkter', label: 'محصولات' },
-  { href: '/# perkhidmatan', label: 'خدمات' },
-  { href: '/#prosess', label: 'روند کار' },
-  { href: '/#تماس', label: 'تماس' },
+  { href: '/products', label: 'خدمات ۱۵گانه' },
+  { href: '/#showcase', label: 'نمونه‌کارها' },
+  { href: '/products?cat=تابلو', label: 'تابلوسازی نوری' },
+  { href: '/products?cat=هدایا', label: 'چاپ و هدایا' },
+  { href: '/dashboard', label: 'داشبورد کاربری' },
 ];
 ---
 
-<header class="sticky top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur-xl">
+<header class="sticky top-0 z-50 border-b border-white/10 bg-[#17110e]/90 backdrop-blur-xl">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-    <a href="/" class="flex items-center gap-2">
-      <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-xl shadow-lg shadow-brand-500/30">
-        🖨️
+    <!-- لوگو و نام برند -->
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#211915] text-xl shadow-inner">
+        🌰
       </span>
       <span class="flex flex-col leading-tight">
-        <span class="text-lg font-extrabold tracking-tight text-slate-900">مرکز طراحی و چاپ بلوط</span>
-        <span class="text-[11px] font-medium text-slate-500">چاپ و طراحی حرفه‌ای</span>
+        <span class="text-base font-extrabold tracking-tight text-white">بلوط</span>
+        <span class="text-[11px] font-medium text-[#2dd4bf]">چاپ و تابلوسازی</span>
       </span>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex">
+    <!-- منوی دسکتاپ -->
+    <nav class="hidden items-center gap-1 lg:flex">
       {nav.map((item) => (
         <a
           href={item.href}
-          class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+          class="rounded-lg px-3 py-2 text-sm font-medium text-stone-300 transition hover:bg-white/5 hover:text-white"
         >
           {item.label}
         </a>
       ))}
     </nav>
 
-    <a href="/product/چاپ-روی-لیوان" class="btn-primary !px-5 !py-2.5 text-sm">
-      سفارش دهید
-    </a>
+    <!-- دکمه‌های عملیات -->
+    <div class="flex items-center gap-2.5">
+      <a
+        href="/cart"
+        class="inline-flex items-center gap-2 rounded-xl border border-[#2dd4bf]/30 bg-[#211915] px-3.5 py-2 text-xs font-bold text-white transition hover:border-[#2dd4bf] sm:text-sm"
+      >
+        <span>🛍️</span>
+        <span class="hidden sm:inline">سبد سفارش</span>
+        <span id="headerCartCount" class="grid h-5 min-w-[20px] place-items-center rounded-full bg-[#c84b1e] px-1.5 text-[11px] font-extrabold text-white">
+          0
+        </span>
+      </a>
+
+      <a href="/products" class="hidden rounded-xl bg-[#c84b1e] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#c84b1e]/25 transition hover:bg-[#d45526] sm:inline-flex">
+        ثبت سفارش آنلاین
+      </a>
+
+      <!-- دکمه منوی موبایل -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="باز کردن منو"
+        class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#211915] text-white lg:hidden"
+      >
+        ☰
+      </button>
+    </div>
+  </div>
+
+  <!-- منوی کشویی موبایل -->
+  <div id="mobileMenu" class="hidden border-t border-white/10 bg-[#17110e] px-4 py-4 lg:hidden">
+    <nav class="flex flex-col gap-1">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class="rounded-xl px-4 py-2.5 text-sm font-semibold text-stone-200 transition hover:bg-white/5 hover:text-white"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href="/products" class="mt-2 rounded-xl bg-[#c84b1e] px-4 py-2.5 text-center text-sm font-bold text-white">
+        ثبت سفارش آنلاین
+      </a>
+    </nav>
   </div>
 </header>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('mobileMenuBtn');
+    const menu = document.getElementById('mobileMenu');
+    btn?.addEventListener('click', () => menu?.classList.toggle('hidden'));
+
+    function updateCartBadge() {
+      try {
+        const cart = JSON.parse(localStorage.getItem('baloot_cart') || '[]');
+        const total = Array.isArray(cart) ? cart.reduce((sum, i) => sum + (Number(i.qty) || 1), 0) : 0;
+        const el = document.getElementById('headerCartCount');
+        if (el) el.textContent = String(total);
+      } catch {}
+    }
+    updateCartBadge();
+    window.addEventListener('baloot-cart-updated', updateCartBadge);
+  })();
+</script>
